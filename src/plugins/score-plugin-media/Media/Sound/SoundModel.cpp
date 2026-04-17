@@ -1,4 +1,5 @@
 #include <Process/Dataflow/PortSerialization.hpp>
+#include <Process/Dataflow/ControlWidgets.hpp>
 
 #include <Audio/Settings/Model.hpp>
 #include <Media/Sound/SoundModel.hpp>
@@ -86,6 +87,18 @@ ProcessModel::ProcessModel(
   metadata().setInstanceName(*this);
   init();
   setFile(data);
+
+  auto stream =  new Process::IntSpinBox{0, 0, 0, tr("Stream"), Id<Process::Port>(0), this};
+  m_inlets.push_back(stream);
+  connect(
+    stream,
+    &Process::IntSpinBox::valueChanged,
+    this,
+    [this](const ossia::value& v) {
+        m_stream = ossia::convert<int32_t>(v);
+        reload();
+      }
+  );
 
   auto& settings = score::AppContext().settings<Audio::Settings::Model>();
   connect(&settings, &Audio::Settings::Model::RateChanged, this, &ProcessModel::reload);
